@@ -1,0 +1,6 @@
+[mariadb-client]
+port=3306
+socket=/run/mysqld/mysqld.sock
+user=healthcheck
+password=dH2Ceb_7`p?d)_|?DV!bn:2>]T%[5%lD
+

@@ -1,0 +1,189 @@
+version: '3.8'
+
+x-airflow-common: &airflow-common
+  image: airflow-custom:latest
+  build: .
+  environment: &airflow-common-env
+    AIRFLOW__CORE__EXECUTOR: LocalExecutor
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres/airflow
+    AIRFLOW__CORE__FERNET_KEY: ''
+    AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: 'true'
+    AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
+    AIRFLOW__API__AUTH_BACKENDS: 'airflow.api.auth.backend.basic_auth'
+    AIRFLOW__WEBSERVER__SECRET_KEY: 'airflow_secret_key_change_in_production'
+
+    # InfluxDB
+    INFLUXDB_URL: http://influxdb:8086
+    INFLUXDB_TOKEN: 99weB9JTi0khXUj6_uNDGysO01ZJ6__bJLSta-wghtkF5baL-iMbw2K_8FyMa6ujRDQSq8bexDE9RUkAbGfuGw==
+    INFLUXDB_ORG: shamika
+    INFLUXDB_BUCKET: sensors
+
+    # MariaDB
+    MARIADB_HOST: mariadb
+    MARIADB_PORT: 3306
+    MARIADB_USER: root
+    MARIADB_PASSWORD: Shamika123
+    MARIADB_DATABASE: air_quality
+
+    TWILIO_ACCOUNT_SID: 
+    TWILIO_AUTH_TOKEN: 
+    TWILIO_WHATSAPP_FROM: 
+    TWILIO_WHATSAPP_TO: 
+
+  volumes:
+    - ./dags:/opt/airflow/dags
+    - ./logs:/opt/airflow/logs
+    - ./plugins:/opt/airflow/plugins
+
+  user: "${AIRFLOW_UID:-50000}:0"
+  depends_on:
+    postgres:
+      condition: service_healthy
+    mariadb:
+      condition: service_healthy
+
+  networks:
+    - airquality-network
+
+services:
+  # ---------------------------------------
+  # PostgreSQL (Airflow Metadata DB)
+  # ---------------------------------------
+  postgres:
+    container_name: airflow-postgres
+    image: postgres:13
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: airflow
+      POSTGRES_DB: airflow
+    volumes:
+      - postgres-db-volume:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "airflow"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      - airquality-network
+    restart: always
+
+  # ---------------------------------------
+  # MariaDB (Your Air Quality Warehouse)
+  # ---------------------------------------
+  mariadb:
+    container_name: airflow-mariadb
+    image: mariadb:11.3
+    environment:
+      MYSQL_ROOT_PASSWORD: Shamika123
+      MYSQL_DATABASE: air_quality
+    volumes:
+      - mariadb-data-volume:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mariadb-admin ping -h localhost -pShamika123"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - airquality-network
+    restart: always
+
+  # ---------------------------------------
+  # InfluxDB
+  # ---------------------------------------
+  influxdb:
+    container_name: influxdb
+    image: influxdb:2.7
+    ports:
+      - "8086:8086"
+    volumes:
+      - influxdb-data:/var/lib/influxdb2
+      - influxdb-config:/etc/influxdb2
+      - ./docker/influxdb:/var/lib/influxdb
+    environment:
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      DOCKER_INFLUXDB_INIT_USERNAME: shamika
+      DOCKER_INFLUXDB_INIT_PASSWORD: shamika123
+      DOCKER_INFLUXDB_INIT_ORG: shamika
+      DOCKER_INFLUXDB_INIT_BUCKET: sensors
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: 99weB9JTi0khXUj6_uNDGysO01ZJ6__bJLSta-wghtkF5baL-iMbw2K_8FyMa6ujRDQSq8bexDE9RUkAbGfuGw==
+    networks:
+      - airquality-network
+    restart: always
+
+  # ---------------------------------------
+  # Airflow Init
+  # ---------------------------------------
+  airflow-init:
+    <<: *airflow-common
+    container_name: airflow-init
+    entrypoint: /bin/bash
+    command:
+      - -c
+      - |
+        echo "Waiting for Postgres..."
+        until pg_isready -h postgres -U airflow; do
+          sleep 2
+        done
+        echo "Waiting for MariaDB..."
+        until mysqladmin ping -h mariadb -pShamika123 --silent; do
+          sleep 2
+        done
+        echo "Initializing Airflow DB..."
+        airflow db migrate
+        airflow users create \
+          --username airflow \
+          --password airflow \
+          --firstname Airflow \
+          --lastname Admin \
+          --role Admin \
+          --email airflow@example.com || true
+        echo "Initialization Complete!"
+    user: "0:0"
+    restart: "no"
+    networks:
+      - airquality-network
+
+  # ---------------------------------------
+  # Airflow Webserver
+  # ---------------------------------------
+  airflow-webserver:
+    <<: *airflow-common
+    container_name: airflow-webserver
+    command: webserver
+    ports:
+      - "8080:8080"
+    restart: always
+    depends_on:
+      airflow-init:
+        condition: service_completed_successfully
+
+  # ---------------------------------------
+  # Airflow Scheduler
+  # ---------------------------------------
+  airflow-scheduler:
+    <<: *airflow-common
+    container_name: airflow-scheduler
+    command: scheduler
+    restart: always
+    depends_on:
+      airflow-init:
+        condition: service_completed_successfully
+
+# ---------------------------------------
+# Networks & Volumes
+# ---------------------------------------
+networks:
+  airquality-network:
+    external: true
+
+volumes:
+  postgres-db-volume:
+  mariadb-data-volume:
+  influxdb-data:
+    external: true
+    name: 05a08dc056bbf88a60b3da1859cf36ad6d614f2eb311cf7349d774d019df4d2f
+  influxdb-config:
+    external: true
+    name: 27a8b6f2d4e5a531c17de3dee66e54f2c35c87022726d04e1331b30c17a3c0fa
+

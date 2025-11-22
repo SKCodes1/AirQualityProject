@@ -1,0 +1,37 @@
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA512
+
+{
+  "manifestVersion": "2.0.0",
+  "signatureType": "grafana",
+  "signedByOrg": "grafana",
+  "signedByOrgName": "Grafana Labs",
+  "plugin": "grafana-athena-datasource",
+  "version": "3.1.8",
+  "time": 1763575984525,
+  "keyId": "7e4d0c6a708866e7",
+  "files": {
+    "dashboards/vpc-flow-logs.json": "755ecf7720d2aa9886914d441d6f61314d826d1e5eb87fc90fd27912f2a05a75",
+    "dashboards/cur-monitoring.json": "e62ef9bf039781c832a5cba59c92f5faecf7a56d1ff832c7f9ac74ae98ef9fc2",
+    "module.js.LICENSE.txt": "78d27c81cf67f4817c9d6d5df6c23d9e2b87b2d6338cdcf9bea5f1f5481648f7",
+    "plugin.json": "03de8cbe9efdc08991477068e111d3689c51ca6340f00c2bfc46d18a7f4a6864",
+    "gpx_athena_linux_amd64": "9406f52b3622a4fb119638df9607c0dcb1ecd8e1184d3cd62121efbbee4122fc",
+    "module.js": "8597a91b8917fbc863c1f68e658c082d9144685e112acd45c2585d26cd35f8e8",
+    "LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+    "module.js.map": "7449f150c02f000cb1f375cbd0be93cc0fb9c5870214968004e09f35ed02b728",
+    "CHANGELOG.md": "8abb794e4446618d0974cc9b425b0518cfa43e863dc186639bfaf17238dd965c",
+    "img/logo.svg": "076a001186b37ef9e1aefe7ac2002457a6462249790552db146166fff85cb844",
+    "README.md": "0cbae67b76fadd7445156d0b918d8ef40affe765dc2248a27469043fc8ade3d7",
+    "go_plugin_build_manifest": "879a071c8b2ae6eac3c18a65512f7e59d7ef36a661507d9b299097adffccb314"
+  }
+}
+-----BEGIN PGP SIGNATURE-----
+
+wsA+BAETCgBtBYJpHgiwCZB+TQxqcIhm50UUAAAAAAAcACBzYWx0QG5vdGF0
+aW9ucy5vcGVucGdwanMub3Jn+jcRpMveixRhqYZaVoKl27YciJGvTfZkykSX
+RHgVQUAWIQTzOyW2kQdOhGNlcPN+TQxqcIhm5wAA+6wCCQGWLJ10tJ6RvTZN
+fmYtZrQDJPbnt5V+R4aMkILN2zlwC3tyvb8BP0A4UlJjD+vPY4COofiPYa0S
+JM5Rw8Tt0CjKEgIDBtQ0afra2xnJYEhl78H3QPIXCUDg14JXzbkXKNFCzEQU
+HlEo3x+r/Te9ShRyZluFmnzx8U+bPt9ro2Dk7vfxkDU=
+=Pi8P
+-----END PGP SIGNATURE-----

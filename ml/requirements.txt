@@ -1,0 +1,7 @@
+tensorflow==2.15.0
+numpy==1.24.3
+pandas==2.1.4
+scikit-learn==1.3.2
+paho-mqtt==1.6.1
+influxdb-client==1.38.0
+joblib==1.3.2

@@ -1,0 +1,78 @@
+# Secrets and Credentials
+*.pem
+*.crt
+*.key
+aws_certs/
+.env
+secrets.txt
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+.venv
+*.egg-info/
+.pytest_cache/
+.coverage
+
+# Airflow
+airflow/logs/
+airflow/airflow.db
+airflow/airflow-webserver.pid
+airflow/standalone_admin_password.txt
+
+# Docker
+.docker/
+
+# PlatformIO
+esp32/.pio/
+esp32/.vscode/
+esp32/.clang_complete
+esp32/.gcc-flags.json
+
+# Machine Learning
+ml/models/
+*.h5
+*.pkl
+*.joblib
+ml/notebooks/.ipynb_checkpoints/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+logs/
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# Ignore Docker Node-RED runtime data
+docker/nodered/node_modules/
+docker/nodered/.npm/
+docker/nodered/data/
+docker/nodered/lib/
+docker/nodered/flows_nodered.json
+docker/nodered/.node-red.config.json
+
+# Ignore all node_modules everywhere
+**/node_modules/
+
+# Ignore system files
+.DS_Store
+Thumbs.db
